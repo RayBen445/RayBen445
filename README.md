@@ -54,6 +54,8 @@
 | :--- | :--- |
 | [**Log-To-Card-**](https://github.com/RayBen445/Log-To-Card-) | A place to store and organize ideas. |
 | [**Oladoye-Author-Media**](https://github.com/RayBen445/Oladoye-Author-Media) | Platform for authors to showcase books, share blog posts, and connect with readers. |
+| [**econ-cli**](https://github.com/RayBen445/econ-cli) | Economics-focused CLI tool. |
+| [**mathguru**](https://github.com/RayBen445/mathguru) | Interactive math tool built with JavaScript. |
 
 → [View all repositories](https://github.com/RayBen445?tab=repositories)
 
