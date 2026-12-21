@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="https://files.catbox.moe/vsqy0l.jpg" width="84" height="84" alt="RayBen445" />
-
 # RayBen445
 
 **Full-Stack Developer · Economics Student · AI Explorer**
@@ -9,7 +7,7 @@
 *Turning ideas into practical products and learning in public.*
 
 <p>
-  <a href="https://rayben445.vercel.app">Website</a> ·
+  <a href="https://iamrayben.vercel.app">Website</a> ·
   <a href="https://linkedin.com/in/rayben445">LinkedIn</a> ·
   <a href="https://twitter.com/RayBen445">Twitter</a> ·
   <a href="https://dev.to/rayben445">Dev.to</a> ·
@@ -54,8 +52,10 @@
 
 | Project | Description |
 | :--- | :--- |
-| [**class29-portal**](https://github.com/RayBen445/class29-portal) | Department portal and student management system for academic collaboration. |
-| [**cs-assistant**](https://github.com/RayBen445/cs-assistant) | Student-focused coding assistant built with JavaScript. |
+| [**Log-To-Card-**](https://github.com/RayBen445/Log-To-Card-) | A place to store and organize ideas. |
+| [**Tech-Visionaries-Network-TVN-**](https://github.com/RayBen445/Tech-Visionaries-Network-TVN-) | Africa’s Tech Builders Network — connecting developers, innovators, and builders. |
+| [**Oladoye-Author-Media**](https://github.com/RayBen445/Oladoye-Author-Media) | Platform for authors to showcase books, share blog posts, and connect with readers. |
+| [**Cool-Shot-Systems-AI-Agent**](https://github.com/RayBen445/Cool-Shot-Systems-AI-Agent) | Python-based AI agent system for automation and workflows. |
 | [**Cool-shot-site**](https://github.com/RayBen445/Cool-shot-site) | Browser-based game platform with animations and interactive UI. |
 
 → [View all repositories](https://github.com/RayBen445?tab=repositories)
