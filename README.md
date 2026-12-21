@@ -53,10 +53,7 @@
 | Project | Description |
 | :--- | :--- |
 | [**Log-To-Card-**](https://github.com/RayBen445/Log-To-Card-) | A place to store and organize ideas. |
-| [**Tech-Visionaries-Network-TVN-**](https://github.com/RayBen445/Tech-Visionaries-Network-TVN-) | Africa’s Tech Builders Network — connecting developers, innovators, and builders. |
 | [**Oladoye-Author-Media**](https://github.com/RayBen445/Oladoye-Author-Media) | Platform for authors to showcase books, share blog posts, and connect with readers. |
-| [**Cool-Shot-Systems-AI-Agent**](https://github.com/RayBen445/Cool-Shot-Systems-AI-Agent) | Python-based AI agent system for automation and workflows. |
-| [**Cool-shot-site**](https://github.com/RayBen445/Cool-shot-site) | Browser-based game platform with animations and interactive UI. |
 
 → [View all repositories](https://github.com/RayBen445?tab=repositories)
 
