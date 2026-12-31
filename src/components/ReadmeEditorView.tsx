@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, RotateCcw } from 'lucide-react';
 import { marked } from 'marked';
-import { INITIAL_README_MARKDOWN } from '../data/readmeData';
+import { generateReadmeMarkdown, type ReadmeProfileConfig } from '../data/readmeData';
 
 marked.setOptions({
   gfm: true,
@@ -59,9 +59,18 @@ function sanitizeHtml(rawHtml: string): string {
   return doc.body.innerHTML;
 }
 
-export function ReadmeEditorView() {
-  const [markdown, setMarkdown] = useState(INITIAL_README_MARKDOWN);
+interface ReadmeEditorViewProps {
+  config: ReadmeProfileConfig;
+}
+
+export function ReadmeEditorView({ config }: ReadmeEditorViewProps) {
+  const generatedMarkdown = useMemo(() => generateReadmeMarkdown(config), [config]);
+  const [markdown, setMarkdown] = useState(generatedMarkdown);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setMarkdown(generatedMarkdown);
+  }, [generatedMarkdown]);
 
   const renderedHtml = useMemo(() => {
     const parsed = marked.parse(markdown, { async: false });
@@ -93,21 +102,21 @@ export function ReadmeEditorView() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800/80 pb-5">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
-            README.md Editor &amp; Live Preview
+            README.md Source &amp; Live Preview
           </h1>
           <p className="text-sm text-zinc-400 mt-1">
-            Edit your GitHub profile Markdown on the left and preview the rendered output on the right.
+            Synced with your customizations. Fine-tune the raw Markdown or download it directly for GitHub.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => setMarkdown(INITIAL_README_MARKDOWN)}
+            onClick={() => setMarkdown(generatedMarkdown)}
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-900 transition-colors whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
+            <span>Sync from Customizer</span>
           </button>
 
           <button

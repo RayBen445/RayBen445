@@ -1,17 +1,24 @@
+export type StatsThemeId =
+  | 'tokyonight'
+  | 'radical'
+  | 'gruvbox'
+  | 'dracula'
+  | 'nord'
+  | 'github_dark';
+
 export interface SocialLink {
   label: string;
   href: string;
 }
 
-export interface BadgeImage {
-  label: string;
-  src: string;
-  fallbackText: string;
+export interface AboutItem {
+  title: string;
+  detail: string;
 }
 
 export interface TechArea {
   area: string;
-  items: string[];
+  items: string;
 }
 
 export interface FeaturedProject {
@@ -21,233 +28,301 @@ export interface FeaturedProject {
   category: string;
 }
 
-export interface StatsCard {
-  id: string;
-  title: string;
-  src: string;
-  fallbackSummary: string;
-  href: string;
+export interface SectionVisibility {
+  badges: boolean;
+  about: boolean;
+  techStack: boolean;
+  skillIcons: boolean;
+  projects: boolean;
+  focus: boolean;
+  stats: boolean;
 }
 
-export const PROFILE = {
+export interface ReadmeProfileConfig {
+  username: string;
+  role: string;
+  tagline: string;
+  motto: string;
+  githubUrl: string;
+  allReposUrl: string;
+  headerAlign: 'center' | 'left';
+  accentHex: string;
+  statsTheme: StatsThemeId;
+  skillIconsTheme: 'dark' | 'light';
+  skillIconsList: string;
+  visibility: SectionVisibility;
+  socialLinks: SocialLink[];
+  aboutItems: AboutItem[];
+  techStack: TechArea[];
+  featuredProjects: FeaturedProject[];
+  currentFocus: string[];
+}
+
+export const STATS_THEMES: { id: StatsThemeId; label: string; bgHex: string }[] = [
+  { id: 'tokyonight', label: 'Tokyo Night', bgHex: '0d1117' },
+  { id: 'github_dark', label: 'GitHub Dark', bgHex: '0d1117' },
+  { id: 'radical', label: 'Radical', bgHex: '141321' },
+  { id: 'dracula', label: 'Dracula', bgHex: '282a36' },
+  { id: 'nord', label: 'Nord', bgHex: '2e3440' },
+  { id: 'gruvbox', label: 'Gruvbox', bgHex: '282828' },
+];
+
+export const ACCENT_PRESETS: { label: string; hex: string }[] = [
+  { label: 'Ocean Blue', hex: '0e75b6' },
+  { label: 'Sky Blue', hex: '38bdf8' },
+  { label: 'Emerald', hex: '10b981' },
+  { label: 'Violet', hex: '8b5cf6' },
+  { label: 'Amber', hex: 'f59e0b' },
+  { label: 'Crimson', hex: 'ef4444' },
+];
+
+export const DEFAULT_PROFILE_CONFIG: ReadmeProfileConfig = {
   username: 'RayBen445',
   role: 'Full-Stack Developer · Economics Student · AI Explorer',
   tagline: 'Turning ideas into practical products and learning in public.',
   motto: 'Clean code. Clear communication. Continuous learning.',
   githubUrl: 'https://github.com/RayBen445',
   allReposUrl: 'https://github.com/RayBen445?tab=repositories',
+  headerAlign: 'center',
+  accentHex: '0e75b6',
+  statsTheme: 'tokyonight',
+  skillIconsTheme: 'dark',
+  skillIconsList: 'js,ts,python,react,nodejs,express,sqlite,docker,linux,git,vscode,vercel',
+  visibility: {
+    badges: true,
+    about: true,
+    techStack: true,
+    skillIcons: true,
+    projects: true,
+    focus: true,
+    stats: true,
+  },
+  socialLinks: [
+    { label: 'Website', href: 'https://iamrayben.vercel.app' },
+    { label: 'LinkedIn', href: 'https://linkedin.com/in/rayben445' },
+    { label: 'Twitter', href: 'https://twitter.com/RayBen445' },
+    { label: 'Dev.to', href: 'https://dev.to/rayben445' },
+    { label: 'Medium', href: 'https://medium.com/@rayben445' },
+    { label: 'Email', href: 'mailto:oladoyeheritage445@gmail.com' },
+  ],
+  aboutItems: [
+    {
+      title: 'Economics & Technology',
+      detail: 'Economics student at LAUTECH, exploring the intersection of technology + economics.',
+    },
+    {
+      title: 'AI Workflows & Automations',
+      detail: 'Building AI-powered bots, multi-AI workflows, and practical automations.',
+    },
+    {
+      title: 'Full-Stack & EdTech',
+      detail: 'Focused on full-stack web apps, scalable APIs, and developer/education-tech tools.',
+    },
+  ],
+  techStack: [
+    {
+      area: 'Languages',
+      items: 'JavaScript, TypeScript, Python, SQL, HTML, CSS',
+    },
+    {
+      area: 'Frontend',
+      items: 'React, Vite',
+    },
+    {
+      area: 'Backend',
+      items: 'Node.js, Express, REST APIs',
+    },
+    {
+      area: 'Data & Infra',
+      items: 'SQLite, Docker, Linux, Vercel',
+    },
+  ],
+  featuredProjects: [
+    {
+      name: 'Log-To-Card-',
+      url: 'https://github.com/RayBen445/Log-To-Card-',
+      description: 'A place to store and organize ideas.',
+      category: 'Productivity · Web App',
+    },
+    {
+      name: 'Oladoye-Author-Media',
+      url: 'https://github.com/RayBen445/Oladoye-Author-Media',
+      description: 'Platform for authors to showcase books, share blog posts, and connect with readers.',
+      category: 'Publishing · Full-Stack',
+    },
+    {
+      name: 'econ-cli',
+      url: 'https://github.com/RayBen445/econ-cli',
+      description: 'Economics-focused CLI tool.',
+      category: 'Economics · CLI',
+    },
+    {
+      name: 'mathguru',
+      url: 'https://github.com/RayBen445/mathguru',
+      description: 'Interactive math tool built with JavaScript.',
+      category: 'Education · JavaScript',
+    },
+  ],
+  currentFocus: [
+    'Multi-AI bot workflows and integrations',
+    'Scalable API patterns for automation projects',
+    'Education-tech tools for student communities',
+    'Open-source collaboration and clean documentation',
+  ],
 };
 
-export const SOCIAL_LINKS: SocialLink[] = [
-  { label: 'Website', href: 'https://iamrayben.vercel.app' },
-  { label: 'LinkedIn', href: 'https://linkedin.com/in/rayben445' },
-  { label: 'Twitter', href: 'https://twitter.com/RayBen445' },
-  { label: 'Dev.to', href: 'https://dev.to/rayben445' },
-  { label: 'Medium', href: 'https://medium.com/@rayben445' },
-  { label: 'Email', href: 'mailto:oladoyeheritage445@gmail.com' },
-];
+export function getBadgeUrls(config: ReadmeProfileConfig) {
+  const user = encodeURIComponent(config.username.trim() || 'RayBen445');
+  const color = config.accentHex.replace('#', '') || '0e75b6';
+  return [
+    {
+      label: 'Profile views',
+      src: `https://komarev.com/ghpvc/?username=${user}&style=flat-square&color=${color}&label=views`,
+      fallbackText: `Profile Views · ${config.username}`,
+    },
+    {
+      label: 'Followers',
+      src: `https://img.shields.io/github/followers/${user}?style=flat-square&color=${color}&label=followers`,
+      fallbackText: `Followers · ${config.username}`,
+    },
+    {
+      label: 'Total stars',
+      src: `https://img.shields.io/github/stars/${user}?style=flat-square&color=${color}&label=stars`,
+      fallbackText: `Total Stars · ${config.username}`,
+    },
+  ];
+}
 
-export const PROFILE_BADGES: BadgeImage[] = [
-  {
-    label: 'Profile views',
-    src: 'https://komarev.com/ghpvc/?username=RayBen445&style=flat-square&color=0e75b6&label=views',
-    fallbackText: 'GitHub Profile Views · RayBen445',
-  },
-  {
-    label: 'Followers',
-    src: 'https://img.shields.io/github/followers/RayBen445?style=flat-square&color=0e75b6&label=followers',
-    fallbackText: 'GitHub Followers · RayBen445',
-  },
-  {
-    label: 'Total stars',
-    src: 'https://img.shields.io/github/stars/RayBen445?style=flat-square&color=0e75b6&label=stars',
-    fallbackText: 'GitHub Stars · RayBen445',
-  },
-];
+export function getSkillIconsUrl(config: ReadmeProfileConfig): string {
+  const icons = config.skillIconsList
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join(',');
+  return `https://skillicons.dev/icons?i=${icons || 'js,ts,react'}&theme=${config.skillIconsTheme}`;
+}
 
-export const ABOUT_ITEMS: { title: string; detail: string }[] = [
-  {
-    title: 'Economics & Technology',
-    detail: 'Economics student at LAUTECH, exploring the intersection of technology and economics.',
-  },
-  {
-    title: 'AI Workflows & Automations',
-    detail: 'Building AI-powered bots, multi-AI workflows, and practical automations.',
-  },
-  {
-    title: 'Full-Stack & EdTech',
-    detail: 'Focused on full-stack web apps, scalable APIs, and developer/education-tech tools.',
-  },
-];
+export function getStatsCards(config: ReadmeProfileConfig) {
+  const user = encodeURIComponent(config.username.trim() || 'RayBen445');
+  const theme = config.statsTheme;
+  const bgHex = STATS_THEMES.find((t) => t.id === theme)?.bgHex ?? '0d1117';
+  const baseGithub = config.githubUrl.trim() || `https://github.com/${user}`;
 
-export const TECH_STACK: TechArea[] = [
-  {
-    area: 'Languages',
-    items: ['JavaScript', 'TypeScript', 'Python', 'SQL', 'HTML', 'CSS'],
-  },
-  {
-    area: 'Frontend',
-    items: ['React', 'Vite'],
-  },
-  {
-    area: 'Backend',
-    items: ['Node.js', 'Express', 'REST APIs'],
-  },
-  {
-    area: 'Data & Infra',
-    items: ['SQLite', 'Docker', 'Linux', 'Vercel'],
-  },
-];
+  return [
+    {
+      id: 'github-stats',
+      title: 'GitHub Stats',
+      src: `https://github-readme-stats.vercel.app/api?username=${user}&show_icons=true&theme=${theme}&hide_border=true&bg_color=${bgHex}`,
+      fallbackSummary: 'View commits, PRs, issues, and stars on GitHub',
+      href: baseGithub,
+    },
+    {
+      id: 'top-langs',
+      title: 'Top Languages',
+      src: `https://github-readme-stats.vercel.app/api/top-langs/?username=${user}&layout=compact&theme=${theme}&hide_border=true&bg_color=${bgHex}`,
+      fallbackSummary: config.techStack[0]?.items || 'Languages overview',
+      href: config.allReposUrl || `${baseGithub}?tab=repositories`,
+    },
+    {
+      id: 'streak-stats',
+      title: 'Contribution Streak',
+      src: `https://github-readme-streak-stats.herokuapp.com/?user=${user}&theme=${theme}&hide_border=true&background=${bgHex}`,
+      fallbackSummary: `Explore contribution activity on ${config.username}`,
+      href: baseGithub,
+    },
+  ];
+}
 
-export const SKILL_ICONS_URL =
-  'https://skillicons.dev/icons?i=js,ts,python,react,nodejs,express,sqlite,docker,linux,git,vscode,vercel&theme=dark';
+export function generateReadmeMarkdown(config: ReadmeProfileConfig): string {
+  const sections: string[] = [];
+  const alignAttr = config.headerAlign === 'center' ? ' align="center"' : '';
+  const badges = getBadgeUrls(config);
+  const skillIconsUrl = getSkillIconsUrl(config);
+  const statsCards = getStatsCards(config);
 
-export const FEATURED_PROJECTS: FeaturedProject[] = [
-  {
-    name: 'Log-To-Card-',
-    url: 'https://github.com/RayBen445/Log-To-Card-',
-    description: 'A place to store and organize ideas.',
-    category: 'Productivity · Web App',
-  },
-  {
-    name: 'Oladoye-Author-Media',
-    url: 'https://github.com/RayBen445/Oladoye-Author-Media',
-    description: 'Platform for authors to showcase books, share blog posts, and connect with readers.',
-    category: 'Publishing · Full-Stack',
-  },
-  {
-    name: 'econ-cli',
-    url: 'https://github.com/RayBen445/econ-cli',
-    description: 'Economics-focused CLI tool.',
-    category: 'Economics · CLI',
-  },
-  {
-    name: 'mathguru',
-    url: 'https://github.com/RayBen445/mathguru',
-    description: 'Interactive math tool built with JavaScript.',
-    category: 'Education · JavaScript',
-  },
-];
+  const linksHtml = config.socialLinks
+    .filter((l) => l.label.trim() && l.href.trim())
+    .map((l) => `  <a href="${l.href.trim()}">${l.label.trim()}</a>`)
+    .join(' ·\n');
 
-export const CURRENT_FOCUS: string[] = [
-  'Multi-AI bot workflows and integrations',
-  'Scalable API patterns for automation projects',
-  'Education-tech tools for student communities',
-  'Open-source collaboration and clean documentation',
-];
+  const badgesHtml = config.visibility.badges
+    ? `\n<p>\n${badges.map((b) => `  <img src="${b.src}" alt="${b.label}" />`).join('\n')}\n</p>\n`
+    : '';
 
-export const STATS_CARDS: StatsCard[] = [
-  {
-    id: 'github-stats',
-    title: 'GitHub Stats',
-    src: 'https://github-readme-stats.vercel.app/api?username=RayBen445&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0d1117',
-    fallbackSummary: 'View commits, PRs, issues, and stars on GitHub',
-    href: 'https://github.com/RayBen445',
-  },
-  {
-    id: 'top-langs',
-    title: 'Top Languages',
-    src: 'https://github-readme-stats.vercel.app/api/top-langs/?username=RayBen445&layout=compact&theme=tokyonight&hide_border=true&bg_color=0d1117',
-    fallbackSummary: 'JavaScript · TypeScript · Python · SQL · HTML · CSS',
-    href: 'https://github.com/RayBen445?tab=repositories',
-  },
-  {
-    id: 'streak-stats',
-    title: 'Contribution Streak',
-    src: 'https://github-readme-streak-stats.herokuapp.com/?user=RayBen445&theme=tokyonight&hide_border=true&background=0d1117',
-    fallbackSummary: 'Explore contribution activity on RayBen445 GitHub profile',
-    href: 'https://github.com/RayBen445',
-  },
-];
+  sections.push(
+    `<div${alignAttr}>
 
-export const INITIAL_README_MARKDOWN = `<div align="center">
+# ${config.username.trim() || 'RayBen445'}
 
-# RayBen445
+**${config.role.trim()}**
 
-**Full-Stack Developer · Economics Student · AI Explorer**
+*${config.tagline.trim()}*
+${linksHtml ? `\n<p>\n${linksHtml}\n</p>\n` : ''}${badgesHtml}
+</div>`
+  );
 
-*Turning ideas into practical products and learning in public.*
+  if (config.visibility.about && config.aboutItems.length > 0) {
+    const aboutLines = config.aboutItems
+      .filter((item) => item.detail.trim())
+      .map((item) => `- ${item.detail.trim()}`)
+      .join('\n');
+    if (aboutLines) {
+      sections.push(`### About\n\n${aboutLines}`);
+    }
+  }
 
-<p>
-  <a href="https://iamrayben.vercel.app">Website</a> ·
-  <a href="https://linkedin.com/in/rayben445">LinkedIn</a> ·
-  <a href="https://twitter.com/RayBen445">Twitter</a> ·
-  <a href="https://dev.to/rayben445">Dev.to</a> ·
-  <a href="https://medium.com/@rayben445">Medium</a> ·
-  <a href="mailto:oladoyeheritage445@gmail.com">Email</a>
-</p>
+  if (config.visibility.techStack && config.techStack.length > 0) {
+    const rows = config.techStack
+      .filter((t) => t.area.trim() && t.items.trim())
+      .map((t) => `| **${t.area.trim()}** | ${t.items.trim()} |`)
+      .join('\n');
 
-<p>
-  <img src="https://komarev.com/ghpvc/?username=RayBen445&style=flat-square&color=0e75b6&label=views" alt="Profile views" />
-  <img src="https://img.shields.io/github/followers/RayBen445?style=flat-square&color=0e75b6&label=followers" alt="Followers" />
-  <img src="https://img.shields.io/github/stars/RayBen445?style=flat-square&color=0e75b6&label=stars" alt="Total stars" />
-</p>
+    const iconsBlock = config.visibility.skillIcons
+      ? `\n\n<p>\n  <img src="${skillIconsUrl}" height="40" alt="Tech stack icons" />\n</p>`
+      : '';
 
-</div>
+    sections.push(
+      `### Tech Stack\n\n| Area | Technologies |\n| :--- | :--- |\n${rows}${iconsBlock}`
+    );
+  }
 
----
+  if (config.visibility.projects && config.featuredProjects.length > 0) {
+    const rows = config.featuredProjects
+      .filter((p) => p.name.trim())
+      .map((p) => {
+        const nameCell = p.url.trim() ? `[**${p.name.trim()}**](${p.url.trim()})` : `**${p.name.trim()}**`;
+        return `| ${nameCell} | ${p.description.trim()} |`;
+      })
+      .join('\n');
 
-### About
+    const allReposLine = config.allReposUrl.trim()
+      ? `\n\n→ [View all repositories](${config.allReposUrl.trim()})`
+      : '';
 
-- 🎓 Economics student at **LAUTECH**, exploring the intersection of **technology + economics**
-- 🤖 Building AI-powered bots, multi-AI workflows, and practical automations
-- 🌐 Focused on full-stack web apps, scalable APIs, and developer/education-tech tools
+    sections.push(
+      `### Featured Projects\n\n| Project | Description |\n| :--- | :--- |\n${rows}${allReposLine}`
+    );
+  }
 
----
+  if (config.visibility.focus && config.currentFocus.length > 0) {
+    const focusLines = config.currentFocus
+      .filter((f) => f.trim())
+      .map((f) => `- ${f.trim()}`)
+      .join('\n');
+    if (focusLines) {
+      sections.push(`### Current Focus\n\n${focusLines}`);
+    }
+  }
 
-### Tech Stack
+  if (config.visibility.stats) {
+    sections.push(
+      `### GitHub Stats\n\n<p align="center">\n  <img src="${statsCards[0].src}" height="160" alt="GitHub stats" />\n  <img src="${statsCards[1].src}" height="160" alt="Top languages" />\n</p>\n\n<p align="center">\n  <img src="${statsCards[2].src}" alt="GitHub streak" />\n</p>`
+    );
+  }
 
-| Area | Technologies |
-| :--- | :--- |
-| **Languages** | JavaScript, TypeScript, Python, SQL, HTML, CSS |
-| **Frontend** | React, Vite |
-| **Backend** | Node.js, Express, REST APIs |
-| **Data & Infra** | SQLite, Docker, Linux, Vercel |
+  if (config.motto.trim()) {
+    sections.push(`<div${alignAttr}>\n\n*${config.motto.trim()}*\n\n</div>`);
+  }
 
-<p>
-  <img src="https://skillicons.dev/icons?i=js,ts,python,react,nodejs,express,sqlite,docker,linux,git,vscode,vercel&theme=dark" height="40" alt="Tech stack icons" />
-</p>
-
----
-
-### Featured Projects
-
-| Project | Description |
-| :--- | :--- |
-| [**Log-To-Card-**](https://github.com/RayBen445/Log-To-Card-) | A place to store and organize ideas. |
-| [**Oladoye-Author-Media**](https://github.com/RayBen445/Oladoye-Author-Media) | Platform for authors to showcase books, share blog posts, and connect with readers. |
-| [**econ-cli**](https://github.com/RayBen445/econ-cli) | Economics-focused CLI tool. |
-| [**mathguru**](https://github.com/RayBen445/mathguru) | Interactive math tool built with JavaScript. |
-
-→ [View all repositories](https://github.com/RayBen445?tab=repositories)
-
----
-
-### Current Focus
-
-- Multi-AI bot workflows and integrations
-- Scalable API patterns for automation projects
-- Education-tech tools for student communities
-- Open-source collaboration and clean documentation
-
----
-
-### GitHub Stats
-
-<p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=RayBen445&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0d1117" height="160" alt="GitHub stats" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=RayBen445&layout=compact&theme=tokyonight&hide_border=true&bg_color=0d1117" height="160" alt="Top languages" />
-</p>
-
-<p align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=RayBen445&theme=tokyonight&hide_border=true&background=0d1117" alt="GitHub streak" />
-</p>
-
----
-
-<div align="center">
-
-*Clean code. Clear communication. Continuous learning.*
-
-</div>
-`;
+  return `${sections.join('\n\n---\n\n')}\n`;
+}
