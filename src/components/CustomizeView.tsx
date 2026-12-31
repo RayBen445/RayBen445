@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Check, Copy, Download, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Check, Copy, Download, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import {
   ACCENT_PRESETS,
+  README_PRESETS,
   STATS_THEMES,
   generateReadmeMarkdown,
   getBadgeUrls,
@@ -28,6 +29,8 @@ export function CustomizeView({
 }: CustomizeViewProps) {
   const [activeTab, setActiveTab] = useState<CustomizerTab>('identity');
   const [copied, setCopied] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedToRepo, setSavedToRepo] = useState(false);
 
   const markdown = generateReadmeMarkdown(config);
   const badges = getBadgeUrls(config);
@@ -48,6 +51,23 @@ export function CustomizeView({
         [key]: !config.visibility[key],
       },
     });
+  };
+
+  const handleSaveToRepo = async () => {
+    setIsSaving(true);
+    try {
+      const res = await fetch('/api/readme', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: markdown }),
+      });
+      if (res.ok) {
+        setSavedToRepo(true);
+        window.setTimeout(() => setSavedToRepo(false), 2200);
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCopyMarkdown = async () => {
@@ -78,7 +98,7 @@ export function CustomizeView({
             Customize Profile &amp; README
           </h1>
           <p className="text-sm text-zinc-400 mt-1">
-            Personalize your bio, links, stack, projects, and GitHub stats theme. Changes save automatically.
+            Tailor your README style, identity, stack, projects, and GitHub stats theme. Changes save automatically.
           </p>
         </div>
 
@@ -103,7 +123,7 @@ export function CustomizeView({
                 { id: 'about', label: 'About & Focus' },
                 { id: 'stack', label: 'Tech Stack' },
                 { id: 'projects', label: 'Projects' },
-                { id: 'theme', label: 'Theme & Stats' },
+                { id: 'theme', label: 'Theme & Style' },
               ] as const
             ).map((tab) => (
               <button
@@ -140,17 +160,30 @@ export function CustomizeView({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="cfg-github" className="block text-xs font-medium text-zinc-400">
-                      GitHub Profile URL
+                    <label htmlFor="cfg-education" className="block text-xs font-medium text-zinc-400">
+                      Education / Location Tag
                     </label>
                     <input
-                      id="cfg-github"
-                      type="url"
-                      value={config.githubUrl}
-                      onChange={(e) => updateField('githubUrl', e.target.value)}
+                      id="cfg-education"
+                      type="text"
+                      value={config.education}
+                      onChange={(e) => updateField('education', e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm bg-[#090d13] border border-zinc-800 rounded-lg text-zinc-100 focus:outline-none focus:border-sky-500"
                     />
                   </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="cfg-github" className="block text-xs font-medium text-zinc-400">
+                    GitHub Profile URL
+                  </label>
+                  <input
+                    id="cfg-github"
+                    type="url"
+                    value={config.githubUrl}
+                    onChange={(e) => updateField('githubUrl', e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#090d13] border border-zinc-800 rounded-lg text-zinc-100 focus:outline-none focus:border-sky-500"
+                  />
                 </div>
 
                 <div className="space-y-1.5">
@@ -168,7 +201,7 @@ export function CustomizeView({
 
                 <div className="space-y-1.5">
                   <label htmlFor="cfg-tagline" className="block text-xs font-medium text-zinc-400">
-                    Tagline
+                    Hero Tagline
                   </label>
                   <input
                     id="cfg-tagline"
@@ -577,6 +610,33 @@ export function CustomizeView({
               <>
                 <div className="space-y-3">
                   <span className="block text-xs font-medium text-zinc-400">
+                    GitHub README Template Style
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {README_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => updateField('readmePreset', preset.id)}
+                        className={`text-left p-3.5 rounded-xl border transition-colors space-y-1 ${
+                          config.readmePreset === preset.id
+                            ? 'border-white bg-zinc-800/90 text-white'
+                            : 'border-zinc-800 bg-[#090d13] text-zinc-300 hover:border-zinc-700'
+                        }`}
+                      >
+                        <div className="text-xs font-semibold">{preset.label}</div>
+                        <div className="text-[11px] text-zinc-400 leading-snug">
+                          {preset.description}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <hr className="border-zinc-800/80" />
+
+                <div className="space-y-3">
+                  <span className="block text-xs font-medium text-zinc-400">
                     Accent &amp; Badge Color
                   </span>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -671,12 +731,13 @@ export function CustomizeView({
 
                 <div className="space-y-3">
                   <span className="block text-xs font-medium text-zinc-400">
-                    Visible Sections
+                    Visible README Sections
                   </span>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {(
                       [
                         { key: 'badges', label: 'Profile Badges' },
+                        { key: 'codeBlock', label: 'Code Snapshot' },
                         { key: 'about', label: 'About' },
                         { key: 'techStack', label: 'Tech Stack' },
                         { key: 'skillIcons', label: 'Skill Icons' },
@@ -762,17 +823,36 @@ export function CustomizeView({
             <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-zinc-800/80">
               <button
                 type="button"
+                onClick={handleSaveToRepo}
+                disabled={isSaving}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-sky-500 text-zinc-950 hover:bg-sky-400 disabled:opacity-60 transition-colors whitespace-nowrap"
+              >
+                {savedToRepo ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Saved to /README.md</span>
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{isSaving ? 'Saving...' : 'Save Directly to /README.md'}</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={handleDownloadReadme}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-sky-500 text-zinc-950 hover:bg-sky-400 transition-colors whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800 transition-colors whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Download README.md</span>
+                <span>Download</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyMarkdown}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800 transition-colors whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800 transition-colors whitespace-nowrap"
               >
                 {copied ? (
                   <>
@@ -792,7 +872,7 @@ export function CustomizeView({
                 onClick={onOpenMarkdown}
                 className="w-full px-4 py-2 text-xs font-medium rounded-lg border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-900 transition-colors"
               >
-                Open Full Markdown Editor &amp; Preview
+                Open Full /README.md Editor &amp; Preview
               </button>
             </div>
           </div>

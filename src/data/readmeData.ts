@@ -3,8 +3,10 @@ export type StatsThemeId =
   | 'radical'
   | 'gruvbox'
   | 'dracula'
-  | 'nord'
+  | 'nord_dark'
   | 'github_dark';
+
+export type ReadmePresetId = 'modern' | 'terminal' | 'classic';
 
 export interface SocialLink {
   label: string;
@@ -30,6 +32,7 @@ export interface FeaturedProject {
 
 export interface SectionVisibility {
   badges: boolean;
+  codeBlock: boolean;
   about: boolean;
   techStack: boolean;
   skillIcons: boolean;
@@ -42,9 +45,11 @@ export interface ReadmeProfileConfig {
   username: string;
   role: string;
   tagline: string;
+  education: string;
   motto: string;
   githubUrl: string;
   allReposUrl: string;
+  readmePreset: ReadmePresetId;
   headerAlign: 'center' | 'left';
   accentHex: string;
   statsTheme: StatsThemeId;
@@ -58,18 +63,78 @@ export interface ReadmeProfileConfig {
   currentFocus: string[];
 }
 
-export const STATS_THEMES: { id: StatsThemeId; label: string; bgHex: string }[] = [
-  { id: 'tokyonight', label: 'Tokyo Night', bgHex: '0d1117' },
-  { id: 'github_dark', label: 'GitHub Dark', bgHex: '0d1117' },
-  { id: 'radical', label: 'Radical', bgHex: '141321' },
-  { id: 'dracula', label: 'Dracula', bgHex: '282a36' },
-  { id: 'nord', label: 'Nord', bgHex: '2e3440' },
-  { id: 'gruvbox', label: 'Gruvbox', bgHex: '282828' },
+export const README_PRESETS: { id: ReadmePresetId; label: string; description: string }[] = [
+  {
+    id: 'modern',
+    label: 'Modern Developer',
+    description: 'Typing header, code bio block, badges, skill icons, and full stats.',
+  },
+  {
+    id: 'terminal',
+    label: 'Minimal Terminal',
+    description: 'Left-aligned editorial Markdown with code bio and clean tables.',
+  },
+  {
+    id: 'classic',
+    label: 'Clean Classic',
+    description: 'Refined classic centered layout with tables and stats.',
+  },
+];
+
+export const STATS_THEMES: {
+  id: StatsThemeId;
+  label: string;
+  bgHex: string;
+  streakTheme: string;
+  graphTheme: string;
+}[] = [
+  {
+    id: 'tokyonight',
+    label: 'Tokyo Night',
+    bgHex: '0d1117',
+    streakTheme: 'tokyonight',
+    graphTheme: 'tokyo-night',
+  },
+  {
+    id: 'github_dark',
+    label: 'GitHub Dark',
+    bgHex: '0d1117',
+    streakTheme: 'github-dark',
+    graphTheme: 'github-compact',
+  },
+  {
+    id: 'radical',
+    label: 'Radical',
+    bgHex: '141321',
+    streakTheme: 'radical',
+    graphTheme: 'react-dark',
+  },
+  {
+    id: 'dracula',
+    label: 'Dracula',
+    bgHex: '282a36',
+    streakTheme: 'dracula',
+    graphTheme: 'dracula',
+  },
+  {
+    id: 'nord_dark',
+    label: 'Nord',
+    bgHex: '2e3440',
+    streakTheme: 'nord',
+    graphTheme: 'nord',
+  },
+  {
+    id: 'gruvbox',
+    label: 'Gruvbox',
+    bgHex: '282828',
+    streakTheme: 'gruvbox',
+    graphTheme: 'gruvbox',
+  },
 ];
 
 export const ACCENT_PRESETS: { label: string; hex: string }[] = [
-  { label: 'Ocean Blue', hex: '0e75b6' },
   { label: 'Sky Blue', hex: '38bdf8' },
+  { label: 'Ocean Blue', hex: '0e75b6' },
   { label: 'Emerald', hex: '10b981' },
   { label: 'Violet', hex: '8b5cf6' },
   { label: 'Amber', hex: 'f59e0b' },
@@ -80,16 +145,19 @@ export const DEFAULT_PROFILE_CONFIG: ReadmeProfileConfig = {
   username: 'RayBen445',
   role: 'Full-Stack Developer · Economics Student · AI Explorer',
   tagline: 'Turning ideas into practical products and learning in public.',
+  education: 'Economics @ LAUTECH',
   motto: 'Clean code. Clear communication. Continuous learning.',
   githubUrl: 'https://github.com/RayBen445',
   allReposUrl: 'https://github.com/RayBen445?tab=repositories',
+  readmePreset: 'modern',
   headerAlign: 'center',
-  accentHex: '0e75b6',
+  accentHex: '38bdf8',
   statsTheme: 'tokyonight',
   skillIconsTheme: 'dark',
   skillIconsList: 'js,ts,python,react,nodejs,express,sqlite,docker,linux,git,vscode,vercel',
   visibility: {
     badges: true,
+    codeBlock: true,
     about: true,
     techStack: true,
     skillIcons: true,
@@ -173,13 +241,8 @@ export const DEFAULT_PROFILE_CONFIG: ReadmeProfileConfig = {
 
 export function getBadgeUrls(config: ReadmeProfileConfig) {
   const user = encodeURIComponent(config.username.trim() || 'RayBen445');
-  const color = config.accentHex.replace('#', '') || '0e75b6';
+  const color = config.accentHex.replace('#', '') || '38bdf8';
   return [
-    {
-      label: 'Profile views',
-      src: `https://komarev.com/ghpvc/?username=${user}&style=flat-square&color=${color}&label=views`,
-      fallbackText: `Profile Views · ${config.username}`,
-    },
     {
       label: 'Followers',
       src: `https://img.shields.io/github/followers/${user}?style=flat-square&color=${color}&label=followers`,
@@ -188,7 +251,7 @@ export function getBadgeUrls(config: ReadmeProfileConfig) {
     {
       label: 'Total stars',
       src: `https://img.shields.io/github/stars/${user}?style=flat-square&color=${color}&label=stars`,
-      fallbackText: `Total Stars · ${config.username}`,
+      fallbackText: `Stars · ${config.username}`,
     },
   ];
 }
@@ -202,40 +265,89 @@ export function getSkillIconsUrl(config: ReadmeProfileConfig): string {
   return `https://skillicons.dev/icons?i=${icons || 'js,ts,react'}&theme=${config.skillIconsTheme}`;
 }
 
+export function getTypingSvgUrl(config: ReadmeProfileConfig): string {
+  const color = config.accentHex.replace('#', '') || '38bdf8';
+  const lines = [
+    `Hi, I'm ${config.username.trim() || 'RayBen445'}`,
+    config.role.trim() || 'Full-Stack Developer',
+    config.tagline.trim() || 'Turning ideas into practical products',
+  ]
+    .map((line) => encodeURIComponent(line))
+    .join(';');
+
+  return `https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=3200&pause=900&color=${color}&center=${config.headerAlign === 'center' ? 'true' : 'false'}&vCenter=true&width=640&lines=${lines}`;
+}
+
 export function getStatsCards(config: ReadmeProfileConfig) {
   const user = encodeURIComponent(config.username.trim() || 'RayBen445');
-  const theme = config.statsTheme;
-  const bgHex = STATS_THEMES.find((t) => t.id === theme)?.bgHex ?? '0d1117';
+  const themeMeta =
+    STATS_THEMES.find((t) => t.id === config.statsTheme) ?? STATS_THEMES[0];
   const baseGithub = config.githubUrl.trim() || `https://github.com/${user}`;
 
   return [
     {
       id: 'github-stats',
       title: 'GitHub Stats',
-      src: `https://github-readme-stats.vercel.app/api?username=${user}&show_icons=true&theme=${theme}&hide_border=true&bg_color=${bgHex}`,
-      fallbackSummary: 'View commits, PRs, issues, and stars on GitHub',
+      src: `https://github-profile-summary-cards.vercel.app/api/cards/stats?username=${user}&theme=${themeMeta.id}`,
+      fallbackSummary: 'Commits, pull requests, issues, and repository stars',
       href: baseGithub,
     },
     {
       id: 'top-langs',
       title: 'Top Languages',
-      src: `https://github-readme-stats.vercel.app/api/top-langs/?username=${user}&layout=compact&theme=${theme}&hide_border=true&bg_color=${bgHex}`,
+      src: `https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=${user}&theme=${themeMeta.id}`,
       fallbackSummary: config.techStack[0]?.items || 'Languages overview',
       href: config.allReposUrl || `${baseGithub}?tab=repositories`,
     },
     {
       id: 'streak-stats',
       title: 'Contribution Streak',
-      src: `https://github-readme-streak-stats.herokuapp.com/?user=${user}&theme=${theme}&hide_border=true&background=${bgHex}`,
-      fallbackSummary: `Explore contribution activity on ${config.username}`,
+      src: `https://github-readme-streak-stats.herokuapp.com/?user=${user}&theme=${themeMeta.streakTheme}&hide_border=true&background=${themeMeta.bgHex}`,
+      fallbackSummary: `Contribution streak for ${config.username}`,
+      href: baseGithub,
+    },
+    {
+      id: 'activity-graph',
+      title: 'Activity Graph',
+      src: `https://github-readme-activity-graph.vercel.app/graph?username=${user}&theme=${themeMeta.graphTheme}&hide_border=true&bg_color=${themeMeta.bgHex}`,
+      fallbackSummary: `Contribution activity graph for ${config.username}`,
       href: baseGithub,
     },
   ];
 }
 
+export function generateProfileCodeBlock(config: ReadmeProfileConfig): string {
+  const langs = (config.techStack[0]?.items || 'TypeScript, Python')
+    .split(',')
+    .map((s) => `"${s.trim()}"`)
+    .filter((s) => s !== '""')
+    .slice(0, 6)
+    .join(', ');
+
+  const focusList = config.currentFocus
+    .filter((f) => f.trim())
+    .slice(0, 3)
+    .map((f) => `    "${f.trim()}"`)
+    .join(',\n');
+
+  return `const ${(config.username || 'rayben').toLowerCase().replace(/[^a-z0-9]/g, '')} = {
+  handle: "${config.username.trim() || 'RayBen445'}",
+  role: "${config.role.trim()}",
+  education: "${config.education.trim()}",
+  languages: [${langs}],
+  building: [
+${focusList}
+  ],
+  workflow: "idea -> build -> debug -> 'It works!' -> repeat",
+  motto: "${config.motto.trim()}"
+};`;
+}
+
 export function generateReadmeMarkdown(config: ReadmeProfileConfig): string {
   const sections: string[] = [];
-  const alignAttr = config.headerAlign === 'center' ? ' align="center"' : '';
+  const isTerminal = config.readmePreset === 'terminal';
+  const isModern = config.readmePreset === 'modern';
+  const alignAttr = !isTerminal && config.headerAlign === 'center' ? ' align="center"' : '';
   const badges = getBadgeUrls(config);
   const skillIconsUrl = getSkillIconsUrl(config);
   const statsCards = getStatsCards(config);
@@ -249,6 +361,10 @@ export function generateReadmeMarkdown(config: ReadmeProfileConfig): string {
     ? `\n<p>\n${badges.map((b) => `  <img src="${b.src}" alt="${b.label}" />`).join('\n')}\n</p>\n`
     : '';
 
+  const typingBanner = isModern
+    ? `\n<p${alignAttr}>\n  <img src="${getTypingSvgUrl(config)}" alt="${config.username} typing banner" />\n</p>\n`
+    : '';
+
   sections.push(
     `<div${alignAttr}>
 
@@ -257,14 +373,18 @@ export function generateReadmeMarkdown(config: ReadmeProfileConfig): string {
 **${config.role.trim()}**
 
 *${config.tagline.trim()}*
-${linksHtml ? `\n<p>\n${linksHtml}\n</p>\n` : ''}${badgesHtml}
+${typingBanner}${linksHtml ? `\n<p>\n${linksHtml}\n</p>\n` : ''}${badgesHtml}
 </div>`
   );
+
+  if (config.visibility.codeBlock) {
+    sections.push(`### Profile Snapshot\n\n\`\`\`ts\n${generateProfileCodeBlock(config)}\n\`\`\``);
+  }
 
   if (config.visibility.about && config.aboutItems.length > 0) {
     const aboutLines = config.aboutItems
       .filter((item) => item.detail.trim())
-      .map((item) => `- ${item.detail.trim()}`)
+      .map((item) => `- **${item.title.trim()}:** ${item.detail.trim()}`)
       .join('\n');
     if (aboutLines) {
       sections.push(`### About\n\n${aboutLines}`);
@@ -278,7 +398,7 @@ ${linksHtml ? `\n<p>\n${linksHtml}\n</p>\n` : ''}${badgesHtml}
       .join('\n');
 
     const iconsBlock = config.visibility.skillIcons
-      ? `\n\n<p>\n  <img src="${skillIconsUrl}" height="40" alt="Tech stack icons" />\n</p>`
+      ? `\n\n<p${alignAttr}>\n  <img src="${skillIconsUrl}" height="40" alt="Tech stack icons" />\n</p>`
       : '';
 
     sections.push(
@@ -291,7 +411,7 @@ ${linksHtml ? `\n<p>\n${linksHtml}\n</p>\n` : ''}${badgesHtml}
       .filter((p) => p.name.trim())
       .map((p) => {
         const nameCell = p.url.trim() ? `[**${p.name.trim()}**](${p.url.trim()})` : `**${p.name.trim()}**`;
-        return `| ${nameCell} | ${p.description.trim()} |`;
+        return `| ${nameCell} | ${p.category.trim()} | ${p.description.trim()} |`;
       })
       .join('\n');
 
@@ -300,7 +420,7 @@ ${linksHtml ? `\n<p>\n${linksHtml}\n</p>\n` : ''}${badgesHtml}
       : '';
 
     sections.push(
-      `### Featured Projects\n\n| Project | Description |\n| :--- | :--- |\n${rows}${allReposLine}`
+      `### Featured Projects\n\n| Project | Focus | Description |\n| :--- | :--- | :--- |\n${rows}${allReposLine}`
     );
   }
 
@@ -316,7 +436,7 @@ ${linksHtml ? `\n<p>\n${linksHtml}\n</p>\n` : ''}${badgesHtml}
 
   if (config.visibility.stats) {
     sections.push(
-      `### GitHub Stats\n\n<p align="center">\n  <img src="${statsCards[0].src}" height="160" alt="GitHub stats" />\n  <img src="${statsCards[1].src}" height="160" alt="Top languages" />\n</p>\n\n<p align="center">\n  <img src="${statsCards[2].src}" alt="GitHub streak" />\n</p>`
+      `### GitHub Analytics\n\n<p align="center">\n  <img src="${statsCards[0].src}" height="175" alt="GitHub stats" />\n  <img src="${statsCards[1].src}" height="175" alt="Top languages" />\n</p>\n\n<p align="center">\n  <img src="${statsCards[2].src}" alt="GitHub streak" />\n</p>\n\n<p align="center">\n  <img src="${statsCards[3].src}" alt="Contribution activity graph" />\n</p>`
     );
   }
 

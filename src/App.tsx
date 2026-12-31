@@ -9,7 +9,7 @@ import {
   type ReadmeProfileConfig,
 } from './data/readmeData';
 
-const STORAGE_KEY = 'rayben445_readme_config_v1';
+const STORAGE_KEY = 'rayben445_readme_config_v3';
 
 type AppView = 'profile' | 'customize' | 'markdown';
 
@@ -119,7 +119,11 @@ export function App() {
 
       <main className="flex-1">
         {view === 'profile' && (
-          <ProfileView config={config} onOpenCustomize={() => setView('customize')} />
+          <ProfileView
+            config={config}
+            onOpenCustomize={() => setView('customize')}
+            onOpenMarkdown={() => setView('markdown')}
+          />
         )}
         {view === 'customize' && (
           <CustomizeView

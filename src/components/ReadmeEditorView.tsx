@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Download, RotateCcw } from 'lucide-react';
+import { Check, Copy, Download, RotateCcw, Save } from 'lucide-react';
 import { marked } from 'marked';
 import { generateReadmeMarkdown, type ReadmeProfileConfig } from '../data/readmeData';
 
@@ -66,16 +66,56 @@ interface ReadmeEditorViewProps {
 export function ReadmeEditorView({ config }: ReadmeEditorViewProps) {
   const generatedMarkdown = useMemo(() => generateReadmeMarkdown(config), [config]);
   const [markdown, setMarkdown] = useState(generatedMarkdown);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedState, setSavedState] = useState<'idle' | 'saved' | 'error'>('idle');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setMarkdown(generatedMarkdown);
-  }, [generatedMarkdown]);
+    let active = true;
+    const loadRepoReadme = async () => {
+      try {
+        const res = await fetch('/api/readme');
+        if (!res.ok) throw new Error('Failed to load README.md');
+        const data = (await res.json()) as { content?: string };
+        if (active && typeof data.content === 'string') {
+          setMarkdown(data.content);
+        }
+      } catch {
+        // Fallback to generatedMarkdown if API unavailable
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+    void loadRepoReadme();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const renderedHtml = useMemo(() => {
     const parsed = marked.parse(markdown, { async: false });
     return typeof parsed === 'string' ? sanitizeHtml(parsed) : '';
   }, [markdown]);
+
+  const handleSaveToRepo = async () => {
+    setIsSaving(true);
+    setSavedState('idle');
+    try {
+      const res = await fetch('/api/readme', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: markdown }),
+      });
+      if (!res.ok) throw new Error('Save failed');
+      setSavedState('saved');
+      window.setTimeout(() => setSavedState('idle'), 2200);
+    } catch {
+      setSavedState('error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const handleCopy = async () => {
     try {
@@ -102,10 +142,10 @@ export function ReadmeEditorView({ config }: ReadmeEditorViewProps) {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800/80 pb-5">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
-            README.md Source &amp; Live Preview
+            README.md File &amp; Live GitHub Preview
           </h1>
           <p className="text-sm text-zinc-400 mt-1">
-            Synced with your customizations. Fine-tune the raw Markdown or download it directly for GitHub.
+            Editing the live <code className="font-mono text-zinc-300">README.md</code> in your repository—what shows on your GitHub profile.
           </p>
         </div>
 
@@ -116,7 +156,7 @@ export function ReadmeEditorView({ config }: ReadmeEditorViewProps) {
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-900 transition-colors whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Sync from Customizer</span>
+            <span>Load Customizer Output</span>
           </button>
 
           <button
@@ -132,7 +172,7 @@ export function ReadmeEditorView({ config }: ReadmeEditorViewProps) {
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" />
-                <span>Copy Markdown</span>
+                <span>Copy</span>
               </>
             )}
           </button>
@@ -140,18 +180,44 @@ export function ReadmeEditorView({ config }: ReadmeEditorViewProps) {
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-500 text-zinc-950 hover:bg-sky-400 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800 transition-colors whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Download README.md</span>
+            <span>Download</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSaveToRepo}
+            disabled={isSaving}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-500 text-zinc-950 hover:bg-sky-400 disabled:opacity-60 transition-colors whitespace-nowrap"
+          >
+            {savedState === 'saved' ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>Saved to README.md</span>
+              </>
+            ) : (
+              <>
+                <Save className="w-3.5 h-3.5" />
+                <span>{isSaving ? 'Saving...' : 'Save to README.md'}</span>
+              </>
+            )}
           </button>
         </div>
       </div>
 
+      {savedState === 'error' && (
+        <div className="border border-red-500/40 bg-red-950/30 text-red-200 text-xs rounded-lg px-4 py-3">
+          Unable to write directly to README.md. You can still copy or download the Markdown.
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        <div className="flex flex-col border border-zinc-800 bg-[#0d1117] rounded-xl overflow-hidden min-h-[640px]">
-          <div className="px-4 py-2.5 border-b border-zinc-800 text-xs font-mono text-zinc-400 bg-zinc-900/40">
-            README.md
+        <div className="flex flex-col border border-zinc-800 bg-[#0d1117] rounded-xl overflow-hidden min-h-[660px]">
+          <div className="px-4 py-2.5 border-b border-zinc-800 text-xs font-mono text-zinc-400 bg-zinc-900/40 flex items-center justify-between">
+            <span>/README.md</span>
+            <span>{isLoading ? 'Loading...' : `${markdown.length} chars`}</span>
           </div>
           <textarea
             aria-label="README Markdown source"
@@ -162,9 +228,9 @@ export function ReadmeEditorView({ config }: ReadmeEditorViewProps) {
           />
         </div>
 
-        <div className="flex flex-col border border-zinc-800 bg-[#0d1117] rounded-xl overflow-hidden min-h-[640px]">
+        <div className="flex flex-col border border-zinc-800 bg-[#0d1117] rounded-xl overflow-hidden min-h-[660px]">
           <div className="px-4 py-2.5 border-b border-zinc-800 text-xs font-mono text-zinc-400 bg-zinc-900/40">
-            GitHub Preview
+            GitHub Profile Render Preview
           </div>
           <article
             className="readme-preview p-6 sm:p-8 overflow-y-auto text-sm text-zinc-200 leading-relaxed"
